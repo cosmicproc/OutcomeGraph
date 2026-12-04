@@ -1,0 +1,28 @@
+name: Semgrep Security Scan
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  schedule:
+    # Weekly scan
+    - cron: "0 0 * * 1"
+
+jobs:
+  semgrep:
+    name: Scan Codebase
+    runs-on: ubuntu-latest
+
+    # Skip for PRs from forks due to missing secrets/permissions
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+
+    container:
+      image: returntocorp/semgrep
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+
+      - name: Run Semgrep
+        run: semgrep scan --config auto --error
